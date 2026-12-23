@@ -7,7 +7,7 @@ import Verification from "../pages/verification/Verification";
 import Distribution from "../pages/distribution/Distribution";
 import CaseQueue from "../pages/caseQueue/caseQueue";
 
-import AppLayout from "../components/layout/AppLayout";
+import AppLayout from "../components/layout/appLayout/AppLayout";
 
 const router = createBrowserRouter([
   {
