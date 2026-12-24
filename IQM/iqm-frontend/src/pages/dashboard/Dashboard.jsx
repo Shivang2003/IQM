@@ -2,6 +2,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getDashboard } from "../../services/dashboard/dashboardService";
 import StatCard from "../../components/ui/statCard/StatCard";
+import MyMailboxes from "../../components/layout/myMailBoxes/MyMailboxes";
+import MyTasks from "../../components/layout/myTasks/MyTasks";
 
 import {
   ListTodo,
@@ -50,6 +52,8 @@ export default function Dashboard() {
         })}
 
       </div>
+       <MyMailboxes />
+       <MyTasks />
     </div>
   );
 }
