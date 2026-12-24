@@ -20,9 +20,6 @@ export default function MyTasks() {
     <div className="w-full space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-gray-800">My Tasks</h2>
-        <p className="text-sm text-gray-500">
-          Tasks assigned to you
-        </p>
       </div>
 
       <RenderTable response={data} />

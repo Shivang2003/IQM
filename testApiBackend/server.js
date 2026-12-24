@@ -13,12 +13,13 @@ const PORT = process.env.PORT || 5000;
 const dashboardRoutes = require("./routes/dashboard.routes");
 const mailboxRoutes = require("./routes/mailbox.routes");
 const taskRoutes = require("./routes/task.routes");
+const caseRoutes = require("./routes/case.routes");
 
 // Register routes
 app.use("/api/dashboard/stats", dashboardRoutes);
 app.use("/api/dashboard/mailboxes", mailboxRoutes);
 app.use("/api/dashboard/my-tasks", taskRoutes);
-
+app.use("/api/cases", caseRoutes);
 // Temporary in-memory data
 let users = [
   { id: 1, name: "John", email: "john@gmail.com" },

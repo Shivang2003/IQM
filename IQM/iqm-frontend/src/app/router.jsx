@@ -5,7 +5,7 @@ import CaseDetails from "../pages/caseDetails/CaseDetails"
 import Exceptions from "../pages/exceptions/Exceptions";
 import Verification from "../pages/verification/Verification";
 import Distribution from "../pages/distribution/Distribution";
-import CaseQueue from "../pages/caseQueue/caseQueue";
+import CaseQueue from "../pages/caseQueue/CaseQueue";
 
 import AppLayout from "../components/layout/appLayout/AppLayout";
 
