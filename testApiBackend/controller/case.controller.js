@@ -1,6 +1,136 @@
 
 const cases = require("../data/cases.json");
 
+const getPillColor = (value) => {
+  const colors = {
+    Critical: "red",
+    High: "red",
+    Medium: "yellow",
+    Low: "green",
+    Closed: "green",
+    Open: "blue",
+    New: "blue",
+    "In Progress": "blue",
+    Pending: "yellow",
+    Reopened: "red",
+    Breached: "red",
+    AtRisk: "yellow",
+    OnTrack: "green",
+  };
+
+  return colors[value] || "gray";
+};
+
+const formatCaseRow = (item) => ({
+  "Case": {
+    type: "link",
+    subType: "navigation",
+    align: "left",
+    value: item.caseId,
+    sortValue: item.caseId,
+    id: item.caseId,
+  },
+
+  "Mailbox": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: item.mailbox,
+    sortValue: item.mailbox,
+  },
+
+  "Status": {
+    type: "crud",
+    subType: {
+      type: "pill",
+      color: getPillColor(item.status),
+    },
+    align: "center",
+    value: item.status,
+    sortValue: item.status,
+  },
+
+  "Stage": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: item.stage,
+    sortValue: item.stage,
+  },
+
+  "Assignee": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: item.assignee,
+    sortValue: item.assignee,
+  },
+
+  "Contact": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: item.contact,
+    sortValue: item.contact,
+  },
+
+  "Description": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: item.description,
+    sortValue: item.description,
+  },
+
+  "Type": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: item.type,
+    sortValue: item.type,
+  },
+
+  "Priority": {
+    type: "crud",
+    subType: {
+      type: "pill",
+      color: getPillColor(item.priority),
+    },
+    align: "center",
+    value: item.priority?.toUpperCase(),
+    sortValue: item.priority,
+  },
+
+  "AI Confidence": {
+    type: "text",
+    subType: "default",
+    align: "left",
+    value: `${item.aiConfidence}%`,
+    sortValue: item.aiConfidence,
+  },
+
+  "SLA": {
+    type: "crud",
+    subType: {
+      type: "pill",
+      color: getPillColor(item.slaStatus),
+    },
+    align: "center",
+    value: item.slaStatus,
+    sortValue: item.slaStatus,
+  },
+
+  "Last Message": {
+    type: "text",
+    subType: "date",
+    align: "left",
+    value: new Date(item.lastMessageAt).toLocaleString("en-IN"),
+    sortValue: item.lastMessageAt,
+  },
+
+  caseId: item.caseId,
+});
+
 const getCases = (req, res) => {
   try {
     const {
@@ -8,8 +138,8 @@ const getCases = (req, res) => {
       scope = "ALL_OPEN",
       filters = {},
       sort = {},
-      pagination = {}
-    } = req.body;
+      pagination = {},
+    } = req.body || {};
 
     let result = [...cases];
 
@@ -23,7 +153,7 @@ const getCases = (req, res) => {
         "assignee",
         "contact",
         "description",
-        "type"
+        "type",
       ];
 
       const term = search.toLowerCase();
@@ -90,7 +220,7 @@ const getCases = (req, res) => {
       "aiConfidence",
       "slaStatus",
       "lastMessageAt",
-      "createdAt"
+      "createdAt",
     ];
 
     const sortField = allowedSortFields.includes(sort.field)
@@ -106,44 +236,43 @@ const getCases = (req, res) => {
       if (first == null) return 1;
       if (second == null) return -1;
 
-      if (
-        ["aiConfidence"].includes(sortField)
-      ) {
+      if (sortField === "aiConfidence") {
         return (Number(first) - Number(second)) * direction;
       }
 
-      if (
-        ["lastMessageAt", "createdAt"].includes(sortField)
-      ) {
+      if (["lastMessageAt", "createdAt"].includes(sortField)) {
         return (
           (new Date(first).getTime() - new Date(second).getTime()) *
           direction
         );
       }
 
-      return String(first).localeCompare(
-        String(second),
-        undefined,
-        { numeric: true, sensitivity: "base" }
-      ) * direction;
+      return (
+        String(first).localeCompare(String(second), undefined, {
+          numeric: true,
+          sensitivity: "base",
+        }) * direction
+      );
     });
 
-    // Summary counts (based on complete dataset)
+    // Summary counts
     const summary = {
       intake: cases.filter((c) => c.stage === "Intake").length,
       review1: cases.filter((c) => c.stage === "Review 1").length,
       review2: cases.filter((c) => c.stage === "Review 2").length,
       pending: cases.filter((c) => c.stage === "Pending").length,
       reopened: cases.filter((c) => c.stage === "Reopened").length,
-      closed7d: cases.filter((c) =>
-        c.status === "Closed" &&
-        new Date(c.lastMessageAt) >=
-          new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
-      ).length
+      closed7d: cases.filter(
+        (c) =>
+          c.status === "Closed" &&
+          new Date(c.lastMessageAt) >=
+            new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+      ).length,
     };
 
     // Pagination
     const page = Math.max(1, Number(pagination.page) || 1);
+
     const pageSize = Math.min(
       100,
       Math.max(1, Number(pagination.pageSize) || 20)
@@ -159,25 +288,52 @@ const getCases = (req, res) => {
       startIndex + pageSize
     );
 
+    // Table configuration
+    const headers = [
+      "Case",
+      "Mailbox",
+      "Status",
+      "Stage",
+      "Assignee",
+      "Contact",
+      "Description",
+      "Type",
+      "Priority",
+      "AI Confidence",
+      "SLA",
+      "Last Message",
+    ];
+
+    // Format rows for RenderTable
+    const tableData = paginatedCases.map(formatCaseRow);
+
     // Response
     res.status(200).json({
-      success: true,
-      message: "Cases fetched successfully",
       data: {
+        type: "crud",
+        subType: "table",
+        headers,
+        subheaders: Array(headers.length).fill(null),
+        data: tableData,
         summary,
-        totalRecords,
-        totalPages,
-        currentPage: page,
-        pageSize,
-        cases: paginatedCases
-      }
+        pagination: {
+          totalRecords,
+          totalPages,
+          currentPage: page,
+          pageSize,
+        },
+      },
+      message: "Cases fetched successfully",
+      operation: "Success",
     });
 
   } catch (error) {
+    console.error("GET CASES ERROR:", error);
+
     res.status(500).json({
-      success: false,
       message: "Failed to fetch cases",
-      error: error.message
+      operation: "Error",
+      error: error.message,
     });
   }
 };

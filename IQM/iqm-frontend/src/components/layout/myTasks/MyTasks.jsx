@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMyTasks } from "../../../services/dashboard/dashboardService";
-import RenderTable from "../../ui/RenderTable/RenderTable";
+import RenderTable from "../../ui/dataTable/RenderTable";
 
 export default function MyTasks() {
   const { data, isLoading, isError } = useQuery({

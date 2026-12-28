@@ -6,9 +6,13 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
-import {renderCell} from "../renderTable/cellRenderers";
+import {renderCell} from "./cellRenderers";
+import Paginator from "../paginator/Paginator";
 
-export default function RenderTable({ response }) {
+export default function RenderTable({  response,
+  pagination,
+  onPageChange,
+  onPageSizeChange, }) {
   const [sorting, setSorting] = useState([]);
 
   const headers = response?.headers || [];
@@ -101,6 +105,16 @@ export default function RenderTable({ response }) {
           )}
         </tbody>
       </table>
+      {pagination && (
+        <Paginator
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          pageSize={pagination.pageSize}
+          totalRecords={pagination.totalRecords}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+        />
+      )}
     </div>
   );
 }
