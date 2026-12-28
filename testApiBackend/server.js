@@ -20,6 +20,7 @@ app.use("/api/dashboard/stats", dashboardRoutes);
 app.use("/api/dashboard/mailboxes", mailboxRoutes);
 app.use("/api/dashboard/my-tasks", taskRoutes);
 app.use("/api/cases", caseRoutes);
+app.use("/api/cases", caseRoutes);
 // Temporary in-memory data
 let users = [
   { id: 1, name: "John", email: "john@gmail.com" },

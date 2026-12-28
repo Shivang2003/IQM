@@ -338,4 +338,52 @@ const getCases = (req, res) => {
   }
 };
 
-module.exports = { getCases };
+const getAssignees = (req, res) => {
+  try {
+    const assignees = [
+      {
+        label: "All Assignees",
+        value: "Any",
+      },
+      {
+        label: "Unassigned",
+        value: "Unassigned",
+      },
+      ...[
+        ...new Set(
+          cases
+            .map((item) => item.assignee)
+            .filter(
+              (assignee) =>
+                assignee &&
+                assignee !== "Unassigned"
+            )
+        ),
+      ]
+        .sort((a, b) => a.localeCompare(b))
+        .map((assignee) => ({
+          label: assignee,
+          value: assignee,
+        })),
+    ];
+
+    res.status(200).json({
+      data: assignees,
+      message: "Assignees fetched successfully",
+      operation: "Success",
+    });
+  } catch (error) {
+    console.error("GET ASSIGNEES ERROR:", error);
+
+    res.status(500).json({
+      message: "Failed to fetch assignees",
+      operation: "Error",
+      error: error.message,
+    });
+  }
+};
+
+module.exports = {
+  getCases,
+  getAssignees,
+};

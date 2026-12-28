@@ -1,58 +1,36 @@
-
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAllCases } from "../../services/cases/caseService";
+import { getAllCases, getCaseAssignees } from "../../services/cases/caseService";
 import RenderTable from "../../components/ui/dataTable/RenderTable";
-import FilterBar from "../../components/ui/filters/FilterBar";
+import FilterBar from "../../components/ui/caseFilters/FilterBar";
+
+const initialFilters = {
+  mailbox: "Any",
+  status: "Any",
+  stage: "Any",
+  priority: "Any",
+  assignee: "Any",
+  created: "Any",
+};
 
 export default function Cases() {
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 20,
   });
+
+  // Editable filter state
   const [search, setSearch] = useState("");
+  const [filters, setFilters] = useState(initialFilters);
 
-  const [filters, setFilters] = useState({
-    mailbox: "Any",
-    status: "Any",
-    stage: "Any",
-    priority: "Any",
-    assignee: "Any",
-    created: "Any",
-  });
-
-  const initialFilters = {
-    mailbox: "Any",
-    status: "Any",
-    stage: "Any",
-    priority: "Any",
-    assignee: "Any",
-    created: "Any",
-  };
-
+  // Applied filter state
   const [appliedSearch, setAppliedSearch] = useState("");
   const [appliedFilters, setAppliedFilters] = useState(initialFilters);
 
-  const handleApplyFilters = () => {
-    setAppliedSearch(search);
-    setAppliedFilters(filters);
-    setPagination((prev) => ({
-      ...prev,
-      page: 1,
-    }));
-  };
-
-const handleFilterChange = (key, value) => {
-  setFilters((prev) => ({
-    ...prev,
-    [key]: value,
-  }));
-
-  setPagination((prev) => ({
-    ...prev,
-    page: 1,
-  }));
- };
+  const { data: assignees = [] } = useQuery({
+    queryKey: ["case-assignees"],
+    queryFn: getCaseAssignees,
+  });
 
   const caseFilters = [
     {
@@ -73,6 +51,21 @@ const handleFilterChange = (key, value) => {
         { label: "New", value: "New" },
         { label: "Open", value: "Open" },
         { label: "In Progress", value: "In Progress" },
+        { label: "Pending Response", value: "Pending Response" },
+        { label: "Reopened", value: "Reopened" },
+        { label: "Closed", value: "Closed" },
+      ],
+    },
+    {
+      key: "stage",
+      label: "Stage",
+      options: [
+        { label: "All Stages", value: "Any" },
+        { label: "Intake", value: "Intake" },
+        { label: "Review 1", value: "Review 1" },
+        { label: "Review 2", value: "Review 2" },
+        { label: "Pending", value: "Pending" },
+        { label: "Reopened", value: "Reopened" },
         { label: "Closed", value: "Closed" },
       ],
     },
@@ -87,7 +80,53 @@ const handleFilterChange = (key, value) => {
         { label: "Low", value: "Low" },
       ],
     },
+    {
+      key: "assignee",
+      label: "Assignee",
+      options: assignees,
+    },
+    {
+      key: "created",
+      label: "Created",
+      options: [
+        { label: "Any Time", value: "Any" },
+        { label: "Today", value: "Today" },
+        { label: "Last 7 Days", value: "7d" },
+        { label: "Last 30 Days", value: "30d" },
+      ],
+    },
   ];
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+  };
+
+  const handleFilterChange = (key, value) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+    }));
+  };
+
+  const handleApplyFilters = () => {
+    setAppliedSearch(search);
+    setAppliedFilters({ ...filters });
+
+    setPagination((prev) => ({
+      ...prev,
+      page: 1,
+    }));
+  };
+
+  const handleAdvancedApply = (newFilters) => {
+      setFilters(newFilters);
+      setAppliedFilters({ ...newFilters });
+
+      setPagination((prev) => ({
+        ...prev,
+        page: 1,
+      }));
+    };
 
   const payload = {
     search: appliedSearch,
@@ -100,41 +139,68 @@ const handleFilterChange = (key, value) => {
     pagination,
   };
 
-  const { data, isLoading, isError } = useQuery({
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetching,
+  } = useQuery({
     queryKey: ["cases", payload],
     queryFn: () => getAllCases({ payload }),
+    placeholderData: (previousData) => previousData,
   });
 
-  const handleSearchChange = (value) => {
-  setSearch(value);
-  setPagination((prev) => ({ ...prev, page: 1 }));
-  };
+  if (isLoading) {
+    return <p className="text-sm text-gray-500">Loading cases...</p>;
+  }
 
-  if (isLoading) return <p>Loading cases...</p>;
-  if (isError) return <p className="text-red-500">Failed to load cases.</p>;
+  if (isError) {
+    return (
+      <p className="text-sm text-red-500">
+        Failed to load cases.
+      </p>
+    );
+  }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold">Cases</h2>
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-lg font-semibold text-gray-800">
+          Cases
+        </h2>
+        <p className="text-sm text-gray-500">
+          Manage and track all your cases.
+        </p>
+      </div>
+
       <FilterBar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         filters={caseFilters}
         values={filters}
         onFilterChange={handleFilterChange}
         onApply={handleApplyFilters}
+        onApplyAdvanced={handleAdvancedApply}
       />
 
-      <RenderTable
-        response={data}
-        pagination={data.pagination}
-        onPageChange={(page) =>
-          setPagination((prev) => ({ ...prev, page }))
-        }
-        onPageSizeChange={(pageSize) =>
-          setPagination({ page: 1, pageSize })
-        }
-      />
+      <div className={isFetching ? "opacity-60" : ""}>
+        <RenderTable
+          response={data}
+          pagination={data.pagination}
+          onPageChange={(page) =>
+            setPagination((prev) => ({
+              ...prev,
+              page,
+            }))
+          }
+          onPageSizeChange={(pageSize) =>
+            setPagination({
+              page: 1,
+              pageSize,
+            })
+          }
+        />
+      </div>
     </div>
   );
 }
