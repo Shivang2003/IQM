@@ -19,3 +19,8 @@ export const getCaseStages = async (caseId) => {
   const response = await http.get(`/cases/29760998/stages`);
   return response.data.data;
 };
+
+export const getCaseMails = async (caseId) => {
+  const response = await http.get(`/cases/29760998/messages`);
+  return response.data.data;
+};

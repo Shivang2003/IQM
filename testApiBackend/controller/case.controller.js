@@ -592,10 +592,109 @@ const getCaseStages = (req, res) => {
   }
 };
 
+const getCaseMessages = (req, res) => {
+  const { caseId } = req.params;
+
+  if (caseId !== "29760998") {
+    return res.status(404).json({
+      success: false,
+      message: "Case thread not found",
+    });
+  }
+
+  const thread = {
+    caseId: "29760998",
+    threadId: "THREAD-29760998",
+    subject: "Ad hoc DDQ questions – Q4 manager review",
+    participants: [
+      {
+        name: "Ops Desk",
+        email: "ops@custodybank.example",
+      },
+      {
+        name: "Tomás Rivera",
+        email: "ddq@firm.com",
+      },
+    ],
+    messages: [
+      {
+        messageId: "MSG-002",
+        direction: "OUTGOING",
+        from: {
+          name: "Tomás Rivera",
+          email: "ddq@firm.com",
+        },
+        to: [
+          {
+            name: "Ops Desk",
+            email: "ops@custodybank.example",
+          },
+        ],
+        cc: [],
+        sentAt: "2026-12-29T16:53:00",
+        subject: "Re: Ad hoc DDQ questions – Q4 manager review",
+        body: `Hi Ops,
+
+Thank you for your request – please find our responses to the questions below.
+
+1. ESG factors are integrated into our investment process through our internal research and due diligence framework.
+
+2. We maintain a comprehensive cybersecurity programme, including regular security assessments and penetration testing.
+
+3. Key person risk is mitigated through succession planning, documented processes and cross-training.
+
+Please let us know if you require any additional information.
+
+Kind regards,
+Tomás Rivera`,
+        attachments: [],
+      },
+      {
+        messageId: "MSG-001",
+        direction: "INCOMING",
+        from: {
+          name: "Ops Desk",
+          email: "ops@custodybank.example",
+        },
+        to: [
+          {
+            name: "DDQ Team",
+            email: "ddq@firm.com",
+          },
+        ],
+        cc: [],
+        sentAt: "2026-12-29T15:44:00",
+        subject: "Ad hoc DDQ questions – Q4 manager review",
+        body: `Hello team,
+
+As part of our ongoing manager review for Custody Bank, could you please help with the questions below?
+
+1. How are ESG factors integrated into the investment process?
+2. Please describe your cybersecurity programme and the date of the last penetration test?
+3. What arrangements are in place to mitigate key person risk?
+
+We would appreciate a response by end of next week.
+
+Kind regards,
+Ops Desk
+Custody Bank`,
+        attachments: [],
+      },
+    ],
+  };
+
+  return res.status(200).json({
+    success: true,
+    message: "Case messages fetched successfully",
+    data: thread,
+  });
+};
+
 
 module.exports = {
   getCases,
   getAssignees,
   getCaseById,
-  getCaseStages
+  getCaseStages,
+  getCaseMessages
 };
