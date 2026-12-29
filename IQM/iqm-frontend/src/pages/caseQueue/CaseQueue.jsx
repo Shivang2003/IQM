@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getAllCases, getCaseAssignees } from "../../services/cases/caseService";
 import RenderTable from "../../components/ui/dataTable/RenderTable";
 import FilterBar from "../../components/ui/caseFilters/FilterBar";
+import { useNavigate } from "react-router-dom";
 
 const initialFilters = {
   mailbox: "Any",
@@ -14,6 +15,7 @@ const initialFilters = {
 };
 
 export default function Cases() {
+  const navigate = useNavigate();
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 20,
@@ -199,6 +201,7 @@ export default function Cases() {
               pageSize,
             })
           }
+          onRowClick={(row) => navigate(`/cases/${row.caseId}`)}
         />
       </div>
     </div>

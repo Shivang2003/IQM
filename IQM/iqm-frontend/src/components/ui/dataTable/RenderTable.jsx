@@ -12,7 +12,8 @@ import Paginator from "../paginator/Paginator";
 export default function RenderTable({  response,
   pagination,
   onPageChange,
-  onPageSizeChange, }) {
+  onPageSizeChange,
+  onRowClick, }) {
   const [sorting, setSorting] = useState([]);
 
   const headers = response?.headers || [];
@@ -76,8 +77,9 @@ export default function RenderTable({  response,
         <tbody className="divide-y divide-gray-100">
           {table.getRowModel().rows.map((row, index) => (
             <tr
-              key={row.original.taskId || row.id || index}
-              className="hover:bg-gray-50"
+              key={row.original.caseId || row.original.taskId || row.id || index}
+              className={onRowClick ? "cursor-pointer hover:bg-gray-50" : "hover:bg-gray-50"}
+              onClick={() => onRowClick?.(row.original)}
             >
               {row.getVisibleCells().map((cell) => (
                 <td

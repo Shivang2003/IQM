@@ -8,7 +8,6 @@ import Distribution from "../pages/distribution/Distribution";
 import CaseQueue from "../pages/caseQueue/CaseQueue";
 
 import AppLayout from "../components/layout/appLayout/AppLayout";
-
 const router = createBrowserRouter([
   {
     path: "/",

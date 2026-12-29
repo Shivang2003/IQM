@@ -383,7 +383,219 @@ const getAssignees = (req, res) => {
   }
 };
 
+const getCaseById = (req, res) => {
+  try {
+    const { caseId } = req.params;
+
+    const caseDetails = {
+      caseId: "29760998",
+      status: "Reopened",
+      priority: "Medium",
+      mailbox: "DDQ",
+      type: "RFP",
+      aiConfidence: 88,
+      slaStatus: "On track",
+      subject: "RFP – Global Aggregate mandate (request for proposal)",
+      sender: {
+        name: "Ana Costa",
+        email: "ana.costa@lusitania-ins.pt",
+        organization: "Lusitania Insurance",
+      },
+      createdAt: "2026-12-27T11:24:00Z",
+      source: "Email",
+      workflow: [
+        {
+          stage: "Created",
+          status: "completed",
+          actor: "Email Listener",
+          timestamp: "2026-12-27T11:24:00Z",
+        },
+        {
+          stage: "Intake",
+          status: "completed",
+          actor: "Oliver Grant",
+          timestamp: "2026-12-27T12:24:00Z",
+        },
+        {
+          stage: "Review 1",
+          status: "completed",
+          actor: "Oliver Grant",
+          timestamp: "2026-12-27T14:55:00Z",
+        },
+        {
+          stage: "Review 2",
+          status: "upcoming",
+          actor: null,
+          timestamp: null,
+        },
+        {
+          stage: "Closure",
+          status: "upcoming",
+          actor: null,
+          timestamp: null,
+        },
+      ],
+    };
+
+    if (caseId !== caseDetails.caseId) {
+      return res.status(404).json({
+        success: false,
+        message: "Case not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Case details fetched successfully",
+      data: caseDetails,
+    });
+  } catch (error) {
+    console.error("GET CASE DETAILS ERROR:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch case details",
+    });
+  }
+};
+
+
+const getCaseStages = (req, res) => {
+  try {
+    const { caseId } = req.params;
+
+    if (caseId !== "29760998") {
+      return res.status(404).json({
+        success: false,
+        message: "Case not found",
+      });
+    }
+
+    const headers = [
+      "Stage",
+      "Assignee",
+      "Due / Completed",
+      "Comments",
+      "Status",
+    ];
+
+    const stages = [
+      {
+        stage: "Intake",
+        assignee: "Arpit Bohra",
+        dueCompleted: "2026-12-29T11:45:00Z",
+        comments: "Case closed",
+        status: "Done",
+      },
+      {
+        stage: "Review 1",
+        assignee: "Arpit Bohra",
+        dueCompleted: "2026-12-29T11:45:00Z",
+        comments: "Case closed",
+        status: "Done",
+      },
+      {
+        stage: "Review 1",
+        assignee: "Arpit Bohra",
+        dueCompleted: "2026-12-29T11:45:00Z",
+        comments: "Case closed",
+        status: "Done",
+      },
+      {
+        stage: "Review 1",
+        assignee: "Arpit Bohra",
+        dueCompleted: "2026-12-29T11:45:00Z",
+        comments: "Case closed",
+        status: "Done",
+      },
+      {
+        stage: "Reply received",
+        assignee: "Arpit Bohra",
+        dueCompleted: null,
+        comments: "—",
+        status: "Pending",
+        dueLabel: "due in 2h",
+      },
+    ];
+
+    const tableData = stages.map((item) => ({
+      Stage: {
+        type: "text",
+        subType: "default",
+        align: "left",
+        value: item.stage,
+        sortValue: item.stage,
+      },
+
+      Assignee: {
+        type: "text",
+        subType: "default",
+        align: "left",
+        value: item.assignee,
+        sortValue: item.assignee,
+      },
+
+      "Due / Completed": {
+        type: "text",
+        subType: "date",
+        align: "left",
+        value: item.dueLabel ||
+          new Date(item.dueCompleted).toLocaleString("en-US", {
+            month: "2-digit",
+            day: "2-digit",
+            year: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        sortValue: item.dueCompleted || "",
+      },
+
+      Comments: {
+        type: "text",
+        subType: "default",
+        align: "left",
+        value: item.comments,
+        sortValue: item.comments,
+      },
+
+      Status: {
+        type: "crud",
+        subType: {
+          type: "pill",
+          color: item.status === "Done" ? "green" : "yellow",
+        },
+        align: "left",
+        value: item.status,
+        sortValue: item.status,
+      },
+    }));
+
+    return res.status(200).json({
+      success: true,
+      message: "Case stages fetched successfully",
+      data: {
+        type: "crud",
+        subType: "table",
+        headers,
+        subheaders: Array(headers.length).fill(null),
+        data: tableData,
+      },
+    });
+
+  } catch (error) {
+    console.error("GET CASE STAGES ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch case stages",
+    });
+  }
+};
+
+
 module.exports = {
   getCases,
   getAssignees,
+  getCaseById,
+  getCaseStages
 };
