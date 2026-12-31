@@ -603,37 +603,37 @@ const getCaseMessages = (req, res) => {
   }
 
   const thread = {
-    caseId: "29760998",
-    threadId: "THREAD-29760998",
-    subject: "Ad hoc DDQ questions – Q4 manager review",
-    participants: [
-      {
-        name: "Ops Desk",
-        email: "ops@custodybank.example",
-      },
-      {
+  caseId: "29760998",
+  threadId: "THREAD-29760998",
+  subject: "Ad hoc DDQ questions – Q4 manager review",
+  participants: [
+    {
+      name: "Ops Desk",
+      email: "ops@custodybank.example",
+    },
+    {
+      name: "Tomás Rivera",
+      email: "ddq@firm.com",
+    },
+  ],
+  messages: [
+    {
+      messageId: "MSG-002",
+      direction: "OUTGOING",
+      from: {
         name: "Tomás Rivera",
         email: "ddq@firm.com",
       },
-    ],
-    messages: [
-      {
-        messageId: "MSG-002",
-        direction: "OUTGOING",
-        from: {
-          name: "Tomás Rivera",
-          email: "ddq@firm.com",
+      to: [
+        {
+          name: "Ops Desk",
+          email: "ops@custodybank.example",
         },
-        to: [
-          {
-            name: "Ops Desk",
-            email: "ops@custodybank.example",
-          },
-        ],
-        cc: [],
-        sentAt: "2026-12-29T16:53:00",
-        subject: "Re: Ad hoc DDQ questions – Q4 manager review",
-        body: `Hi Ops,
+      ],
+      cc: [],
+      sentAt: "2026-12-29T16:53:00",
+      subject: "Re: Ad hoc DDQ questions – Q4 manager review",
+      body: `Hi Ops,
 
 Thank you for your request – please find our responses to the questions below.
 
@@ -647,24 +647,12 @@ Please let us know if you require any additional information.
 
 Kind regards,
 Tomás Rivera`,
-        attachments: [],
-      },
-      {
+      repliedTo: {
         messageId: "MSG-001",
-        direction: "INCOMING",
         from: {
           name: "Ops Desk",
           email: "ops@custodybank.example",
         },
-        to: [
-          {
-            name: "DDQ Team",
-            email: "ddq@firm.com",
-          },
-        ],
-        cc: [],
-        sentAt: "2026-12-29T15:44:00",
-        subject: "Ad hoc DDQ questions – Q4 manager review",
         body: `Hello team,
 
 As part of our ongoing manager review for Custody Bank, could you please help with the questions below?
@@ -678,10 +666,43 @@ We would appreciate a response by end of next week.
 Kind regards,
 Ops Desk
 Custody Bank`,
-        attachments: [],
       },
-    ],
-  };
+      attachments: [],
+    },
+    {
+      messageId: "MSG-001",
+      direction: "INCOMING",
+      from: {
+        name: "Ops Desk",
+        email: "ops@custodybank.example",
+      },
+      to: [
+        {
+          name: "DDQ Team",
+          email: "ddq@firm.com",
+        },
+      ],
+      cc: [],
+      sentAt: "2026-12-29T15:44:00",
+      subject: "Ad hoc DDQ questions – Q4 manager review",
+      body: `Hello team,
+
+As part of our ongoing manager review for Custody Bank, could you please help with the questions below?
+
+1. How are ESG factors integrated into the investment process?
+2. Please describe your cybersecurity programme and the date of the last penetration test?
+3. What arrangements are in place to mitigate key person risk?
+
+We would appreciate a response by end of next week.
+
+Kind regards,
+Ops Desk
+Custody Bank`,
+      repliedTo: null,
+      attachments: [],
+    },
+  ],
+};
 
   return res.status(200).json({
     success: true,
@@ -691,10 +712,132 @@ Custody Bank`,
 };
 
 
+const getCaseInsights = (req, res) => {
+  try {
+    const { caseId } = req.params;
+
+    if (caseId !== "29760998") {
+      return res.status(404).json({
+        success: false,
+        message: "Case not found",
+      });
+    }
+
+    const insights = {
+      caseId: "29760998",
+      title: "Extracted questions & drafted answers",
+      description:
+        "Drafts use only approved, unexpired knowledge-library entries; anything without a match goes to an SME.",
+      classification: {
+        requestType: "DDQ – Ad hoc question",
+        confidence: 93,
+        suggestedPriority: "Medium",
+        sentiment: "Neutral",
+        answerCoverage: 67,
+        entities: ["AUM"],
+      },
+
+      questions: [
+        {
+          questionId: "Q1",
+          question:
+            "As part of our ongoing manager review for Northgate Endowment, could you please help with the questions below?",
+
+          status: "SME_REQUIRED",
+          hasDraft: false,
+          draftAnswer: null,
+
+          warning: {
+            type: "WARNING",
+            message:
+              "No approved content found — SME needed. No draft was written.",
+          },
+
+          confidence: null,
+          knowledgeReference: null,
+
+          feedback: {
+            helpful: null,
+            notHelpful: null,
+          },
+        },
+
+        {
+          questionId: "Q2",
+          question:
+            "Can you confirm whether your Business Continuity Plan is tested annually?",
+
+          status: "DRAFTED",
+          hasDraft: true,
+
+          draftAnswer:
+            "The firm maintains a documented Business Continuity Plan covering all critical functions. The plan, including disaster recovery for core systems, is tested at least annually and results are reviewed by the Operational Risk Committee.",
+
+          warning: null,
+          confidence: 85,
+
+          knowledgeReference: {
+            referenceId: "RSP-1042",
+            title: "Business continuity plan",
+            status: "APPROVED",
+          },
+
+          feedback: {
+            helpful: null,
+            notHelpful: null,
+          },
+        },
+
+        {
+          questionId: "Q3",
+          question:
+            "What is the firm's current AUM as of the latest quarter end?",
+
+          status: "DRAFTED",
+          hasDraft: true,
+
+          draftAnswer:
+            "Firm-wide assets under management are published quarterly in the corporate fact sheet. The latest approved figure should be quoted from the current quarter fact sheet attached to this response.",
+
+          warning: null,
+          confidence: 84,
+
+          knowledgeReference: {
+            referenceId: "RSP-1155",
+            title: "Assets under management",
+            status: "APPROVED",
+          },
+
+          feedback: {
+            helpful: null,
+            notHelpful: null,
+          },
+        },
+      ],
+    };
+
+    return res.status(200).json({
+      success: true,
+      message: "Case insights fetched successfully",
+      data: insights,
+    });
+  } catch (error) {
+    console.error("GET CASE INSIGHTS ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch case insights",
+      error: error.message,
+    });
+  }
+};
+
+
 module.exports = {
   getCases,
   getAssignees,
   getCaseById,
   getCaseStages,
-  getCaseMessages
+  getCaseMessages,
+  getCaseInsights
 };

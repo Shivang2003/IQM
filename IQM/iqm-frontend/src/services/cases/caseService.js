@@ -24,3 +24,8 @@ export const getCaseMails = async (caseId) => {
   const response = await http.get(`/cases/29760998/messages`);
   return response.data.data;
 };
+
+export const getCaseInsights = async (caseId) => {
+  const response = await http.get(`/cases/29760998/insights`);
+  return response.data.data;
+};

@@ -108,6 +108,22 @@ export default function Messages({ caseId }) {
                 {activeMessage.body}
               </p>
 
+              {activeMessage.repliedTo && (
+                <div className="mt-4 border-l-4 border-gray-300 pl-4 text-sm text-gray-500">
+                  <p className="font-medium">
+                    From: {activeMessage.repliedTo.from.name}
+                  </p>
+
+                  <p className="text-xs text-gray-400">
+                    {activeMessage.repliedTo.from.email}
+                  </p>
+
+                  <p className="mt-2 whitespace-pre-wrap">
+                    {activeMessage.repliedTo.body}
+                  </p>
+                </div>
+              )}
+
               {activeMessage.attachments?.map((file) => (
                 <div key={file.id} className="flex items-center gap-2 mt-3">
                   <Paperclip size={15} />
